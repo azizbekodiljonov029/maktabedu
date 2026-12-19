@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="uz" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maktab Portali — Zamonaviy Ta'lim va Hujjatlar Tizimi</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            indigo: '#4f46e5',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Zamonaviy skrollbar va animatsiyalar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        .glass-header {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .fade-in {
+            animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(24px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .toast-enter {
+            animation: slideInRight 0.25s ease-out;
+        }
+        .modal-backdrop {
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+        /* Chop etish (Print) rejimi uchun */
+        @media print {
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                color: black !important;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-blue-600 selection:text-white">
+
+    <!-- Asosiy ilova qobig'i -->
+    <div class="min-h-screen flex flex-col lg:flex-row">
+
+        <!-- Mobil menyu foni (Overlay) -->
+        <div id="mobile-overlay" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden modal-backdrop" onclick="App.toggleSidebar(false)"></div>
+
+        <!-- Yon panel (Sidebar) -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shrink-0">
+            <!-- Logotip qismi -->
+            <div class="h-16 px-6 flex items-center justify-between border-b border-slate-200 dark:border-slate-800 shrink-0">
+                <div class="flex items-center gap-3 cursor-pointer" onclick="App.navigate('dashboard')">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-sm tracking-tight text-slate-900 dark:text-white leading-none">Maktab Portali</h1>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Raqamli boshqaruv tizimi</p>
+                    </div>
+                </div>
+                <button class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" onclick="App.toggleSidebar(false)">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Navigatsiya bo'limlari -->
+            <nav id="sidebar-nav" class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+                <!-- JS orqali render qilinadi -->
+            </nav>
+
+            <!-- Pastki Sozlamalar tugmasi -->
+            <div class="p-3 border-t border-slate-200 dark:border-slate-800 shrink-0 space-y-2">
+                <button onclick="App.openSettingsModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    Sozlamalar va Zaxira
+                </button>
+                <div class="px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        LocalStorage faol
+                    </span>
+                    <span id="storage-usage">0 KB</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- O'ng taraf: Asosiy kontent -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Yuqori Header (Glassmorphism) -->
+            <header class="sticky top-0 z-30 h-16 bg-white/80 dark:bg-slate-900/80 glass-header border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="App.toggleSidebar(true)" class="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Menyuni ochish">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                    <h2 id="page-title" class="text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate">Bosh sahifa</h2>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <!-- Kun/Tun rejimi -->
+                    <button id="theme-toggle" onclick="App.toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Mavzuni o'zgartirish">
+                        <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                        <svg id="theme-icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                        </svg>
+                    </button>
+
+                    <!-- Maktab profili tezkor tugma -->
+                    <button onclick="App.openProfileModal()" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium shadow-sm shadow-blue-500/20 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        Maktab profili
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dinamik sahifa kontenti -->
+            <main id="app-content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+                <!-- JavaScript orqali yuklanadi -->
+            </main>
+        </div>
+    </div>
+
+    <!-- Umumiy Modal konteyneri -->
+    <div id="modal-container" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 modal-backdrop">
+        <div id="modal-box" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+                <h3 id="modal-title" class="text-base font-bold text-slate-900 dark:text-white">Sarlavha</h3>
+                <button onclick="UI.closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div id="modal-body" class="p-6 overflow-y-auto flex-1"></div>
+        </div>
+    </div>
+
+    <!-- Lightbox Modal (Galereya uchun) -->
+    <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 modal-backdrop" onclick="UI.closeLightbox()">
+        <div class="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center" onclick="event.stopPropagation()">
+            <button onclick="UI.closeLightbox()" class="absolute -top-10 right-0 text-white/80 hover:text-white p-1">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+            <img id="lightbox-img" src="" alt="" class="max-h-[75vh] w-auto rounded-2xl object-contain shadow-2xl">
+            <div id="lightbox-caption" class="mt-4 text-center text-white"></div>
+        </div>
+    </div>
+
+    <!-- Toast bildirishnomalar konteyneri -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Chop etish uchun yashirin konteyner -->
+    <div id="print-area" class="hidden"></div>
+
+    <script>
+        /**
+         * =====================================================================
+         *  MAKTAB PORTALI — MARKAZIY ARXITEKTURA (0 DAN BOSHLANADIGAN TIZIM)
+         * =====================================================================
+         *  1. Store: localStorage bilan xavfsiz ishlash, zaxira (export/import) va tozalash.
+         *  2. Utils: XSS himoya (escapeHtml), ID yaratish, nusxalash, chop etish.
+         *  3. UI: Modallar, tasdiqlash oynasi, Toast bildirishnomalar, bo'sh holatlar.
+         *  4. App: Barcha 8 ta modul va marshrutlash (SPA).
+         */
+
+        const STORAGE_KEY = 'maktab_portali_v1';
+
+        // Barcha bo'limlar qat'iy ravishda 0 dan (bo'sh) boshlanadi
+        const DEFAULT_DATA = () => ({
+            theme: 'light',
+            profile: {
+                name: '',
+                motto: '',
+                foundedYear: '',
+                address: '',
+                phone: '',
+                studentCount: ''
+            },
+            templates: [],     // Hujjat shablonlari
+            tasks: [],         // Tezkor ish rejasi (checklist)
+            notices: [],       // Ichki e'lonlar doskasi
+            teachers: [],      // O'qituvchilar ro'yxati
+            classes: [],       // Sinflar ro'yxati (masalan: "5-A")
+            schedule: [],      // Dars jadvali elementlari
+            news: [],          // Yangiliklar va e'lonlar
+            quizzes: [],       // Onlayn test savollari
+            quizHistory: [],   // Ishlangan testlar tarixi
+            gallery: [],       // Foto-galereya
+            feedback: []       // Ota-onalar murojaatlari
+        });
+
+        const Store = {
+            data: null,
+
+            init() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        this.data = Object.assign(DEFAULT_DATA(), parsed);
+                        if (!parsed.profile) this.data.profile = DEFAULT_DATA().profile;
+                    } else {
+                        this.data = DEFAULT_DATA();
+                        this.save();
+                    }
+                } catch (e) {
+                    console.error('LocalStorage o\'qishda xatolik:', e);
+                    this.data = DEFAULT_DATA();
+                }
+                this.updateStorageSize();
+            },
+
+            save() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
+                    this.updateStorageSize();
+                } catch (e) {
+                    console.error('LocalStorage saqlashda xatolik:', e);
+                    UI.toast('Xotira to\'lgan bo\'lishi mumkin! Katta rasmlarni o\'chiring.', 'error');
+                }
+            },
+
+            updateStorageSize() {
+                try {
+                    const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size;
+                    const kb = (bytes / 1024).toFixed(1);
+                    const el = document.getElementById('storage-usage');
+                    if (el) el.textContent = `${kb} KB`;
+                } catch (_) {}
+            },
+
+            exportJSON() {
+                const blob = new Blob([JSON.stringify(this.data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `maktab-portali-zaxira-${new Date().toISOString().slice(0, 10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                UI.toast('Zaxira fayli yuklab olindi', 'success');
+            },
+
+            importJSON(file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const parsed = JSON.parse(e.target.result);
+                        if (typeof parsed !== 'object' || parsed === null) throw new Error('Noto\'g\'ri format');
+                        this.data = Object.assign(DEFAULT_DATA(), parsed);
+                        this.save();
+                        App.applyTheme();
+                        App.render();
+                        UI.closeModal();
+                        UI.toast('Ma\'lumotlar muvaffaqiyatli tiklandi!', 'success');
+                    } catch (err) {
+                        UI.toast('Fayl formati noto\'g\'ri!', 'error');
+                    }
+                };
+                reader.readAsText(file);
+            },
+
+            resetAll() {
+                const currentTheme = this.data.theme;
+                this.data = DEFAULT_DATA();
+                this.data.theme = currentTheme;
+                this.save();
+                App.render();
+                UI.closeModal();
+                UI.toast('Barcha ma\'lumotlar 0 ga qaytarildi', 'info');
+            }
+        };
+
+        const Utils = {
+            uid() {
+                return Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
+            },
+            escapeHtml(str) {
+                if (str === null || str === undefined) return '';
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            },
+            getInitials(name) {
+                if (!name) return '?';
+                const parts = name.trim().split(/\s+/);
+                return parts.slice(0, 2).map(p => p[0]?.toUpperCase() || '').join('');
+            },
+            formatDate(dateStr) {
+                if (!dateStr) return new Date().toLocaleDateString('uz-UZ');
+                try {
+                    const d = new Date(dateStr);
+                    if (isNaN(d.getTime())) return dateStr;
+                    return d.toLocaleDateString('uz-UZ', { year: 'numeric', month: 'short', day: 'numeric' });
+                } catch {
+                    return dateStr;
+                }
+            },
+            copyText(text) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    UI.toast('Matn nusxalandi!', 'success');
+                } catch {
+                    UI.toast('Nusxalashda xatolik yuz berdi', 'error');
+                }
+                document.body.removeChild(ta);
+            },
+            downloadTxt(filename, content) {
+                const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                a.click();
+                URL.revokeObjectURL(url);
+                UI.toast('Fayl yuklab olindi', 'success');
+            },
+            printHtml(title, bodyHtml) {
+                const printArea = document.getElementById('print-area');
+                printArea.innerHTML = `
+                    <div style="font-family: Inter, sans-serif; max-width: 800px; margin: 0 auto;">
+                        <h1 style="font-size: 20px; font-weight: 700; margin-bottom: 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">${Utils.escapeHtml(title)}</h1>
+                        <div style="white-space: pre-wrap; line-height: 1.7; font-size: 14px;">${bodyHtml}</div>
+                    </div>
+                `;
+                printArea.classList.remove('hidden');
+                window.print();
+                printArea.classList.add('hidden');
+            }
+        };
+
+        const UI = {
+            openModal(title, bodyHtml, maxWidth = 'max-w-lg') {
+                const container = document.getElementById('modal-container');
+                const box = document.getElementById('modal-box');
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-body').innerHTML = bodyHtml;
+                box.className = `bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full ${maxWidth} max-h-[90vh] flex flex-col overflow-hidden fade-in`;
+                container.classList.remove('hidden');
+                container.classList.add('flex');
+            },
+            closeModal() {
+                const container = document.getElementById('modal-container');
+                container.classList.add('hidden');
+                container.classList.remove('flex');
+            },
+            confirm(message, onConfirm) {
+                this.openModal('Tasdiqlash', `
+                    <p class="text-sm text-slate-600 dark:text-slate-300 mb-6">${Utils.escapeHtml(message)}</p>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="UI.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition">Bekor qilish</button>
+                        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium transition">Ha, tasdiqlayman</button>
+                    </div>
+                `, 'max-w-md');
+                document.getElementById('confirm-ok-btn').onclick = () => {
+                    this.closeModal();
+                    onConfirm();
+                };
+            },
+            openLightbox(src, title, desc) {
+                document.getElementById('lightbox-img').src = src;
+                document.getElementById('lightbox-caption').innerHTML = `
+                    <h4 class="font-bold text-lg">${Utils.escapeHtml(title)}</h4>
+                    ${desc ? `<p class="text-sm text-white/80 mt-1">${Utils.escapeHtml(desc)}</p>` : ''}
+                `;
+                const el = document.getElementById('lightbox-modal');
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            },
+            closeLightbox() {
+                const el = document.getElementById('lightbox-modal');
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            },
+            toast(message, type = 'success') {
+                const container = document.getElementById('toast-container');
+                const colors = {
+                    success: 'bg-emerald-600 text-white',
+                    error: 'bg-rose-600 text-white',
+                    info: 'bg-slate-800 dark:bg-slate-700 text-white'
+                };
+                const el = document.createElement('div');
+                el.className = `pointer-events-auto toast-enter flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium ${colors[type] || colors.info}`;
+                el.innerHTML = `<span>${Utils.escapeHtml(message)}</span>`;
+                container.appendChild(el);
+                setTimeout(() => {
+                    el.style.opacity = '0';
+                    el.style.transform = 'translateX(20px)';
+                    el.style.transition = 'all 0.2s ease';
+                    setTimeout(() => el.remove(), 220);
+                }, 3200);
+            },
+            emptyState(iconSvg, title, desc, btnLabel, btnOnclick) {
+                return `
+                    <div class="flex flex-col items-center justify-center text-center py-14 px-6 bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl">
+                        <div class="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-4">
+                            ${iconSvg}
+                        </div>
+                        <h3 class="text-base font-semibold text-slate-900 dark:text-white">${Utils.escapeHtml(title)}</h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mt-1.5 mb-5">${Utils.escapeHtml(desc)}</p>
+                        ${btnLabel ? `<button onclick="${btnOnclick}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium shadow-sm transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                            ${Utils.escapeHtml(btnLabel)}
+                        </button>` : ''}
+                    </div>
+                `;
+            }
+        };
+
+        // Navigatsiya ro'yxati
+        const NAV_ITEMS = [
+            { id: 'dashboard', label: 'Bosh sahifa', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>' },
+            { id: 'teachers_hub', label: 'Ustozlar uchun', badgeKey: 'templates', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>' },
+            { id: 'teachers', label: "O'qituvchilar", badgeKey: 'teachers', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>' },
+            { id: 'schedule', label: 'Dars jadvali', badgeKey: 'classes', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>' },
+            { id: 'news', label: 'Yangiliklar', badgeKey: 'news', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>' },
+            { id: 'quizzes', label: 'Onlayn testlar', badgeKey: 'quizzes', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>' },
+            { id: 'gallery', label: 'Foto-galereya', badgeKey: 'gallery', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>' },
+            { id: 'feedback', label: 'Aloqa va murojaatlar', badgeKey: 'feedback', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>' }
+        ];
+
+        const WEEKDAYS = ['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
+        const TEMPLATE_CATS = ['Dars ishlanmasi', 'Bayonnoma', 'Hisobot', 'Xarakteristika', 'Boshqa'];
+        const NEWS_CATS = ['Yangilik', 'E\'lon', 'Tadbir', 'Olimpiada'];
+
+        const App = {
+            currentTab: 'dashboard',
+            // Ichki holatlar (filtrlash, qidirish, aktiv tablar)
+            state: {
+                hubTab: 'templates',
+                templateSearch: '',
+                templateCat: 'Barchasi',
+                taskFilter: 'all',
+                teacherSearch: '',
+                selectedClass: '',
+                newsCat: 'Barchasi',
+                quizMode: 'manage', // manage | take | history
+                activeQuizAnswers: {},
+                quizResult: null
+            },
+
+            init() {
+                Store.init();
+                this.applyTheme();
+                this.renderSidebar();
+                this.render();
+            },
+
+            applyTheme() {
+                if (Store.data.theme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            },
+
+            toggleTheme() {
+                Store.data.theme = Store.data.theme === 'dark' ? 'light' : 'dark';
+                Store.save();
+                this.applyTheme();
+            },
+
+            toggleSidebar(open) {
+                const sb = document.getElementById('sidebar');
+                const ov = document.getElementById('mobile-overlay');
+                if (open) {
+                    sb.classList.remove('-translate-x-full');
+                    ov.classList.remove('hidden');
+                } else {
+                    sb.classList.add('-translate-x-full');
+                    ov.classList.add('hidden');
+                }
+            },
+
+            navigate(tabId) {
+                this.currentTab = tabId;
+                this.toggleSidebar(false);
+                this.renderSidebar();
+                this.render();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
+            renderSidebar() {
+                const nav = document.getElementById('sidebar-nav');
+                nav.innerHTML = NAV_ITEMS.map(item => {
+                    const active = this.currentTab === item.id;
+                    const count = item.badgeKey ? (Store.data[item.badgeKey]?.length || 0) : null;
+                    return `
+                        <button onclick="App.navigate('${item.id}')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition ${
+                            active
+                                ? 'bg-blue-50 text-blue-700 dark:bg-blue-600/15 dark:text-blue-400'
+                                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-slate-200'
+                        }">
+                            <span class="flex items-center gap-3">
+                                <svg class="w-5 h-5 ${active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">${item.icon}</svg>
+                                ${item.label}
+                            </span>
+                            ${count !== null && count > 0 ? `<span class="text-[11px] px-2 py-0.5 rounded-full font-semibold ${active ? 'bg-blue-600 text-white' : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${count}</span>` : ''}
+                        </button>
+                    `;
+                }).join('');
+            },
+
+            render() {
+                const item = NAV_ITEMS.find(i => i.id === this.currentTab);
+                document.getElementById('page-title').textContent = item ? item.label : 'Bosh sahifa';
+                const content = document.getElementById('app-content');
+                this.renderSidebar();
+
+                const views = {
+                    dashboard: () => this.renderDashboard(),
+                    teachers_hub: () => this.renderTeachersHub(),
+                    teachers: () => this.renderTeachers(),
+                    schedule: () => this.renderSchedule(),
+                    news: () => this.renderNews(),
+                    quizzes: () => this.renderQuizzes(),
+                    gallery: () => this.renderGallery(),
+                    feedback: () => this.renderFeedback()
+                };
+
+                content.innerHTML = `<div class="fade-in">${(views[this.currentTab] || views.dashboard)()}</div>`;
+            },
+
+            /* ============================================================
+             *  1. BOSH SAHIFA (DASHBOARD)
+             * ============================================================ */
+            renderDashboard() {
+                const p = Store.data.profile;
+                const d = Store.data;
+                const stats = [
+                    { label: 'Sinflar / O\'quvchilar', value: p.studentCount ? p.studentCount : `${d.classes.length} sinf`, color: 'blue', tab: 'schedule' },
+                    { label: 'O\'qituvchilar', value: d.teachers.length, color: 'indigo', tab: 'teachers' },
+                    { label: 'Hujjat shablonlari', value: d.templates.length, color: 'emerald', tab: 'teachers_hub' },
+                    { label: 'Yangiliklar', value: d.news.length, color: 'amber', tab: 'news' },
+                    { label: 'Test savollari', value: d.quizzes.length, color: 'violet', tab: 'quizzes' },
+                    { label: 'Murojaatlar', value: d.feedback.length, color: 'rose', tab: 'feedback' }
+                ];
+
+                const latestNews = [...d.news].slice(0, 3);
+                const pendingTasks = d.tasks.filter(t => !t.done).slice(0, 4);
+
+                return `
+                    <!-- Maktab profili banneri -->
+                    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-700 text-white p-6 sm:p-8 shadow-lg shadow-blue-600/15 mb-8">
+                        <div class="absolute -right-10 -top-10 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+                        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                            <div class="max-w-2xl">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-medium mb-3">
+                                    ${p.foundedYear ? `Tashkil topgan yili: ${Utils.escapeHtml(p.foundedYear)}` : 'Yangi tizim — 0 dan boshlashga tayyor'}
+                                </span>
+                                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                                    ${p.name ? Utils.escapeHtml(p.name) : 'Maktabingiz nomini kiriting'}
+                                </h2>
+                                <p class="text-blue-100 mt-2 text-sm sm:text-base">
+                                    ${p.motto ? Utils.escapeHtml(p.motto) : 'Qog\'ozbozlikni kamaytirish, dars jadvali, onlayn testlar va yangiliklarni bitta qulay tizimda boshqaring.'}
+                                </p>
+                                ${p.address || p.phone ? `
+                                    <div class="flex flex-wrap gap-4 mt-4 text-xs text-blue-100">
+                                        ${p.address ? `<span>Manzil: ${Utils.escapeHtml(p.address)}</span>` : ''}
+                                        ${p.phone ? `<span>Tel: ${Utils.escapeHtml(p.phone)}</span>` : ''}
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div class="flex flex-wrap gap-2.5 shrink-0">
+                                <button onclick="App.openProfileModal()" class="px-4 py-2.5 rounded-xl bg-white text-blue-700 hover:bg-blue-50 text-sm font-semibold shadow-sm transition">
+                                    Profilni tahrirlash
+                                </button>
+                                <button onclick="App.navigate('teachers_hub')" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-semibold transition">
+                                    Hujjatlar bo'limi
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Jonli statistika kartochkalari -->
+                    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
+                        ${stats.map(s => `
+                            <button onclick="App.navigate('${s.tab}')" class="text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 rounded-2xl p-4 shadow-sm hover:shadow transition">
+                                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">${s.label}</p>
+                                <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-2">${s.value}</p>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Ikki ustunli tezkor ko'rinish -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- So'nggi yangiliklar -->
+                        <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-bold text-slate-900 dark:text-white">So'nggi yangiliklar va e'lonlar</h3>
+                                <button onclick="App.navigate('news')" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">Barchasini ko'rish →</button>
+                            </div>
+                            ${latestNews.length === 0 ? `
+                                <div class="text-center py-10 px-4 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl">
+                                    <p class="text-sm text-slate-500 dark:text-slate-400 mb-3">Hozircha yangiliklar qo'shilmagan.</p>
+                                    <button onclick="App.openNewsModal()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">+ Birinchi yangilikni qo'shish</button>
+                                </div>
+                            ` : `
+                                <div class="space-y-3">
+                                    ${latestNews.map(n => `
+                                        <div onclick="App.openNewsDetail('${n.id}')" class="p-4 rounded-xl border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition">
+                                            <div class="flex items-center gap-2 mb-1">
+                                                <span class="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-[11px] font-semibold">${Utils.escapeHtml(n.category)}</span>
+                                                <span class="text-xs text-slate-400">${Utils.formatDate(n.date)}</span>
+                                            </div>
+                                            <h4 class="font-semibold text-sm text-slate-900 dark:text-white">${Utils.escapeHtml(n.title)}</h4>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            `}
+                        </div>
+
+                        <!-- Tezkor vazifalar va amallar -->
+                        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-bold text-slate-900 dark:text-white">Kutilayotgan vazifalar</h3>
+                                <button onclick="App.state.hubTab='tasks'; App.navigate('teachers_hub')" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">Barchasi →</button>
+                            </div>
+                            ${pendingTasks.length === 0 ? `
+                                <p class="text-sm text-slate-500 dark:text-slate-400 text-center py-6">Bajarilmagan vazifalar yo'q.</p>
+                            ` : `
+                                <ul class="space-y-2 mb-4">
+                                    ${pendingTasks.map(t => `
+                                        <li class="flex items-center gap-2.5 text-sm p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                                            <input type="checkbox" onchange="App.toggleTask('${t.id}')" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                            <span class="truncate">${Utils.escapeHtml(t.title)}</span>
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            `}
+                            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Tezkor qo'shish</p>
+                                <button onclick="App.openTemplateModal()" class="w-full text-left px-3 py-2 rounded-xl text-sm font-medium bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 transition">+ Hujjat shabloni yaratish</button>
+                                <button onclick="App.openTeacherModal()" class="w-full text-left px-3 py-2 rounded-xl text-sm font-medium bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 transition">+ O'qituvchi qo'shish</button>
+                                <button onclick="App.openQuizModal()" class="w-full text-left px-3 py-2 rounded-xl text-sm font-medium bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 transition">+ Test savoli qo'shish</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            openProfileModal() {
+                const p = Store.data.profile;
+                UI.openModal('Maktab profilini tahrirlash', `
+                    <form onsubmit="App.saveProfile(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Maktab nomi *</label>
+                            <input required name="name" value="${Utils.escapeHtml(p.name)}" placeholder="Masalan: 15-sonli umumiy o'rta ta'lim maktabi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Maktab shiori</label>
+                            <input name="motto" value="${Utils.escapeHtml(p.motto)}" placeholder="Bilim — kelajak poydevori!" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tashkil topgan yili</label>
+                                <input name="foundedYear" value="${Utils.escapeHtml(p.foundedYear)}" placeholder="1995" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">O'quvchilar soni</label>
+                                <input name="studentCount" value="${Utils.escapeHtml(p.studentCount)}" placeholder="850" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Manzil</label>
+                            <input name="address" value="${Utils.escapeHtml(p.address)}" placeholder="Toshkent sh., ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Telefon raqam</label>
+                            <input name="phone" value="${Utils.escapeHtml(p.phone)}" placeholder="+998 71 000 00 00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium">Bekor qilish</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">Saqlash</button>
+                        </div>
+                    </form>
+                `);
+            },
+
+            saveProfile(e) {
+                e.preventDefault();
+                const fd = new FormData(e.target);
+                Store.data.profile = {
+                    name: fd.get('name').trim(),
+                    motto: fd.get('motto').trim(),
+                    foundedYear: fd.get('foundedYear').trim(),
+                    studentCount: fd.get('studentCount').trim(),
+                    address: fd.get('address').trim(),
+                    phone: fd.get('phone').trim()
+                };
+                Store.save();
+                UI.closeModal();
+                UI.toast('Maktab profili yangilandi!', 'success');
+                this.render();
+            },
+
+            /* ============================================================
+             *  2. USTOZLAR UCHUN (QOG'OZBOZLIKNI KAMAYTIRISH MARKAZI)
+             * ============================================================ */
+            renderTeachersHub() {
+                const tab = this.state.hubTab;
+                return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                        <div class="inline-flex p-1 bg-slate-200/70 dark:bg-slate-800 rounded-xl">
+                            ${[
+                                { id: 'templates', label: 'Hujjat shablonlari' },
+                                { id: 'tasks', label: 'Ish rejasi (Checklist)' },
+                                { id: 'notices', label: 'Ichki e\'lonlar' }
+                            ].map(t => `
+                                <button onclick="App.state.hubTab='${t.id}'; App.render()" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${
+                                    tab === t.id ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                                }">${t.label}</button>
+                            `).join('')}
+                        </div>
+                        <button onclick="${tab === 'templates' ? 'App.openTemplateModal()' : tab === 'tasks' ? 'App.openTaskModal()' : 'App.openNoticeModal()'}" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
+                            + Yangi qo'shish
+                        </button>
+                    </div>
+
+                    ${tab === 'templates' ? this.renderTemplatesSection() : ''}
+                    ${tab === 'tasks' ? this.renderTasksSection() : ''}
+                    ${tab === 'notices' ? this.renderNoticesSection() : ''}
+                `;
+            },
+
+            renderTemplatesSection() {
+                const search = this.state.templateSearch.toLowerCase();
+                const cat = this.state.templateCat;
+                const filtered = Store.data.templates.filter(t => {
+                    const matchCat = cat === 'Barchasi' || t.category === cat;
+                    const matchText = t.title.toLowerCase().includes(search) || t.content.toLowerCase().includes(search);
+                    return matchCat && matchText;
+                });
+
+                if (Store.data.templates.length === 0) {
+                    return UI.emptyState(
+                        '<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>',
+                        'Hujjat shablonlari hali yo\'q',
+                        'Dars ishlanmasi, majlis bayonnomasi, hisobot yoki xarakteristika shablonlarini bir marta saqlab qo\'ying va bir tugma bilan nusxalang yoki chop eting.',
+                        'Birinchi shablonni qo\'shish',
+                        'App.openTemplateModal()'
+                    );
+                }
+
+                return `
+                    <div class="flex flex-col sm:flex-row gap-3 mb-5">
+                        <input type="text" value="${Utils.escapeHtml(this.state.templateSearch)}" oninput="App.state.templateSearch=this.value; App.render()" placeholder="Shablon nomi yoki matnidan qidirish..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        <select onchange="App.state.templateCat=this.value; App.render()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm outline-none">
+                            <option ${cat === 'Barchasi' ? 'selected' : ''}>Barchasi</option>
+                            ${TEMPLATE_CATS.map(c => `<option ${cat === c ? 'selected' : ''}>${c}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${filtered.map(t => `
+                            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col">
+                                <div class="flex items-start justify-between gap-2 mb-2">
+                                    <div>
+                                        <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold mb-1.5">${Utils.escapeHtml(t.category)}</span>
+                                        <h4 class="font-bold text-slate-900 dark:text-white">${Utils.escapeHtml(t.title)}</h4>
+                                    </div>
+                                    <div class="flex gap-1">
+                                        <button onclick="App.openTemplateModal('${t.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-slate-800" title="Tahrirlash">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                        </button>
+                                        <button onclick="App.deleteTemplate('${t.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800" title="O'chirish">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 whitespace-pre-wrap line-clamp-4 flex-1 mb-4">${Utils.escapeHtml(t.content)}</p>
+                                <div class="flex flex-wrap gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                                    <button onclick="App.copyTemplate('${t.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">Nusxalash</button>
+                                    <button onclick="App.downloadTemplate('${t.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">.TXT yuklash</button>
+                                    <button onclick="App.printTemplate('${t.id}')" class="px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 hover:bg-blue-100 text-xs font-semibold transition">Chop etish</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            },
+
+            openTemplateModal(id = null) {
+                const existing = id ? Store.data.templates.find(t => t.id === id) : null;
+                UI.openModal(existing ? 'Shablonni tahrirlash' : 'Yangi hujjat shabloni', `
+                    <form onsubmit="App.saveTemplate(event, '${id || ''}')" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Hujjat nomi *</label>
+                            <input required name="title" value="${Utils.escapeHtml(existing?.title || '')}" placeholder="Masalan: Ota-onalar majlisi bayonnomasi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Toifa</label>
+                            <select name="category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                                ${TEMPLATE_CATS.map(c => `<option ${existing?.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Shablon matni *</label>
+                            <textarea required name="content" rows="8" placeholder="Hujjat matnini shu yerga kiriting..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">${Utils.escapeHtml(existing?.content || '')}</textarea>
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium">Bekor qilish</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">Saqlash</button>
+                        </div>
+                    </form>
+                `, 'max-w-2xl');
+            },
+
+            saveTemplate(e, id) {
+                e.preventDefault();
+                const fd = new FormData(e.target);
+                const payload = {
+                    id: id || Utils.uid(),
+                    title: fd.get('title').trim(),
+                    category: fd.get('category'),
+                    content: fd.get('content').trim(),
+                    updatedAt: new Date().toISOString()
+                };
+                if (id) {
+                    const idx = Store.data.templates.findIndex(t => t.id === id);
+                    if (idx !== -1) Store.data.templates[idx] = payload;
+                } else {
+                    Store.data.templates.unshift(payload);
+                }
+                Store.save();
+                UI.closeModal();
+                UI.toast('Shablon saqlandi!', 'success');
+                this.render();
+            },
+
+            deleteTemplate(id) {
+                UI.confirm('Ushbu shablonni o\'chirishni xohlaysizmi?', () => {
+                    Store.data.templates = Store.data.templates.filter(t => t.id !== id);
+                    Store.save();
+                    UI.toast('Shablon o\'chirildi', 'info');
+                    this.render();
+                });
+            },
+
+            copyTemplate(id) {
+                const t = Store.data.templates.find(x => x.id === id);
+                if (t) Utils.copyText(t.content);
+            },
+
+            downloadTemplate(id) {
+                const t = Store.data.templates.find(x => x.id === id);
+                if (t) Utils.downloadTxt(`${t.title}.txt`, `${t.title}\nToifa: ${t.category}\n\n${t.content}`);
+            },
+
+            printTemplate(id) {
+                const t = Store.data.templates.find(x => x.id === id);
+                if (t) Utils.printHtml(t.title, Utils.escapeHtml(t.content));
+            },
+
+            /* Ish rejasi (Checklist) */
+            renderTasksSection() {
+                const f = this.state.taskFilter;
+                const list = Store.data.tasks.filter(t => f === 'all' ? true : f === 'done' ? t.done : !t.done);
+
+                if (Store.data.tasks.length === 0) {
+                    return UI.emptyState(
+                        '<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m-6 9l2 2 4-4"/></svg>',
+                        'Ish rejasi bo\'sh',
+                        'Kundalik maktab hujjatlari va vazifalaringizni ro\'yxatga oling va bajarilganini belgilab boring.',
+                        'Birinchi vazifani qo\'shish',
+                        'App.openTaskModal()'
+                    );
+                }
+
+                return `
+                    <div class="flex gap-2 mb-4">
+                        ${[['all', 'Barchasi'], ['active', 'Bajarilmagan'], ['done', 'Bajarilgan']].map(([k, l]) => `
+                            <button onclick="App.state.taskFilter='${k}'; App.render()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+                                f === k ? 'bg-blue-600 text-white border-blue-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                            }">${l}</button>
+                        `).join('')}
+                    </div>
+                    <div class="space-y-2.5">
+                        ${list.map(t => `
+                            <div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                                <label class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+                                    <input type="checkbox" ${t.done ? 'checked' : ''} onchange="App.toggleTask('${t.id}')" class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-medium ${t.done ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'} truncate">${Utils.escapeHtml(t.title)}</p>
+                                        ${t.due ? `<p class="text-xs text-slate-400">Muddat: ${Utils.formatDate(t.due)}</p>` : ''}
+                                    </div>
+                                </label>
+                                <button onclick="App.deleteTask('${t.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            },
+
+            openTaskModal() {
+                UI.openModal('Yangi vazifa qo\'shish', `
+                    <form onsubmit="App.saveTask(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Vazifa nomi *</label>
+                            <input required name="title" placeholder="Masalan: 9-A sinf hisobotini topshirish" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Muddat (ixtiyoriy)</label>
+                            <input type="date" name="due" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium">Bekor qilish</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Qo'shish</button>
+                        </div>
+                    </form>
+                `);
+            },
+
+            saveTask(e) {
+                e.preventDefault();
+                const fd = new FormData(e.target);
+                Store.data.tasks.unshift({ id: Utils.uid(), title: fd.get('title').trim(), due: fd.get('due'), done: false });
+                Store.save();
+                UI.closeModal();
+                UI.toast('Vazifa qo\'shildi', 'success');
+                this.render();
+            },
+
+            toggleTask(id) {
+                const t = Store.data.tasks.find(x => x.id === id);
+                if (t) {
+                    t.done = !t.done;
+                    Store.save();
+                    this.render();
+                }
+            },
+
+            deleteTask(id) {
+                Store.data.tasks = Store.data.tasks.filter(x => x.id !== id);
+                Store.save();
+                this.render();
+            },
+
+            /* Ichki e'lonlar */
+            renderNoticesSection() {
+                if (Store.data.notices.length === 0) {
+                    return UI.emptyState(
+                        '<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>',
+                        'Ichki e\'lonlar doskasi bo\'sh',
+                        'Pedagogik jamoa uchun muhim eslatmalar va yig\'ilish e\'lonlarini shu yerga mahkamlang.',
+                        'Birinchi e\'lonni qo\'shish',
+                        'App.openNoticeModal()'
+                    );
+                }
+                const sorted = [...Store.data.notices].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+                return `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${sorted.map(n => `
+                            <div class="p-5 rounded-2xl border ${n.pinned ? 'bg-amber-50/70 dark:bg-amber-900/10 border-amber-300 dark:border-amber-700/60' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'}">
+                                <div class="flex items-start justify-between gap-2 mb-2">
+                                    <h4 class="font-bold text-slate-900 dark:text-white">${n.pinned ? '📌 ' : ''}${Utils.escapeHtml(n.title)}</h4>
+                                    <div class="flex gap-1 shrink-0">
+                                        <button onclick="App.toggleNoticePin('${n.id}')" class="px-2 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-amber-100">${n.pinned ? 'Yechish' : 'Mahkamlash'}</button>
+                                        <button onclick="App.deleteNotice('${n.id}')" class="p-1 text-slate-400 hover:text-rose-600">✕</button>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 whitespace-pre-wrap">${Utils.escapeHtml(n.text)}</p>
+                                <p class="text-[11px] text-slate-400 mt-3">${Utils.formatDate(n.date)}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            },
+
+            openNoticeModal() {
+                UI.openModal('Ichki e\'lon qo\'shish', `
+                    <form onsubmit="App.saveNotice(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Sarlavha *</label>
+                            <input required name="title" placeholder="Masalan: Ertaga soat 14:00 da pedagogik kengash" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Matn *</label>
+                            <textarea required name="text" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none"></textarea>
+                        </div>
+                        <label class="flex items-center gap-2 text-sm">
+                            <input type="checkbox" name="pinned" class="rounded border-slate-300 text-blue-600">
+                            Yuqoriga mahkamlash (Pin)
+                        </label>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium">Bekor qilish</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">E'lon qilish</button>
+                        </div>
+                    </form>
+                `);
+            },
+
+            saveNotice(e) {
+                e.preventDefault();
+                const fd = new FormData(e.target);
+                Store.data.notices.unshift({
+                    id: Utils.uid(),
+                    title: fd.get('title').trim(),
+                    text: fd.get('text').trim(),
+                    pinned: fd.get('pinned') === 'on',
+                    date: new Date().toISOString()
+                });
+                Store.save();
+                UI.closeModal();
+                UI.toast('Ichki e\'lon qo\'shildi', 'success');
+                this.render();
+            },
+
+            toggleNoticePin(id) {
+                const n = Store.data.notices.find(x => x.id === id);
+                if (n) { n.pinned = !n.pinned; Store.save(); this.render(); }
+            },
+
+            deleteNotice(id) {
+                Store.data.notices = Store.data.notices.filter(x => x.id !== id);
+                Store.save();
+                this.render();
+            },
+
+            /* ============================================================
+             *  3. O'QITUVCHILAR RO'YXATI
+             * ============================================================ */
+            renderTeachers() {
+                if (Store.data.teachers.length === 0) {
+                    return UI.emptyState(
+                        '<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>',
+                        'O\'qituvchilar ro\'yxati bo\'sh',
+                        'Maktab pedagoglari, ularning fani, lavozimi va aloqa ma\'lumotlarini bitta tartibli ro\'yxatda saqlang.',
+                        'Birinchi o\'qituvchini qo\'shish',
+                        'App.openTeacherModal()'
+                    );
+                }
+
+                const q = this.state.teacherSearch.toLowerCase();
+                const filtered = Store.data.teachers.filter(t =>
+                    t.name.toLowerCase().includes(q) || t.subject.toLowerCase().includes(q)
+                );
+
+                return `
+                    <div class="flex flex-col sm:flex-row gap-3 justify-between mb-6">
+                        <input type="text" value="${Utils.escapeHtml(this.state.teacherSearch)}" oninput="App.state.teacherSearch=this.value; App.render()" placeholder="Ism yoki fan bo'yicha qidirish..." class="flex-1 max-w-md px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        <button onclick="App.openTeacherModal()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">+ O'qituvchi qo'shish</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${filtered.map(t => `
+                            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+                                <div class="flex items-start gap-3.5">
+                                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold flex items-center justify-center shrink-0">
+                                        ${Utils.escapeHtml(Utils.getInitials(t.name))}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h4 class="font-bold text-slate-900 dark:text-white truncate">${Utils.escapeHtml(t.name)}</h4>
+                                        <p class="text-xs font-semibold text-blue-600 dark:text-blue-400 mt-0.5">${Utils.escapeHtml(t.subject)}</p>
+                                        ${t.role ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${Utils.escapeHtml(t.role)}</p>` : ''}
+                                        ${t.phone ? `<p class="text-xs text-slate-400 mt-1">Tel: ${Utils.escapeHtml(t.phone)}</p>` : ''}
+                                    </div>
+                                </div>
+                                <div class="flex justify-end gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+                                    <button onclick="App.openTeacherModal('${t.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 hover:text-blue-600">Tahrirlash</button>
+                                    <button onclick="App.deleteTeacher('${t.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 dark:bg-rose-900/20 text-rose-600">O'chirish</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            },
+
+            openTeacherModal(id = null) {
+                const ex = id ? Store.data.teachers.find(t => t.id === id) : null;
+                UI.openModal(ex ? 'O\'qituvchini tahrirlash' : 'Yangi o\'qituvchi qo\'shish', `
+                    <form onsubmit="App.saveTeacher(event, '${id || ''}')" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">F.I.Sh *</label>
+                            <input required name="name" value="${Utils.escapeHtml(ex?.name || '')}" placeholder="Karimova Dilnoza Aliyevna" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Fan *</label>
+                            <input required name="subject" value="${Utils.escapeHtml(ex?.subject || '')}" placeholder="Matematika" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Lavozim / Tajriba</label>
+                            <input name="role" value="${Utils.escapeHtml(ex?.role || '')}" placeholder="Oliy toifali o'qituvchi, 12 yil" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Telefon / Eslatma</label>
+                            <input name="phone" value="${Utils.escapeHtml(ex?.phone || '')}" placeholder="+998 90 ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium">Bekor qilish</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Saqlash</button>
+                        </div>
+                    </form>
+                `);
+            },
+
+            saveTeacher(e, id) {
+                e.preventDefault();
+                const fd = new FormData(e.target);
+                const payload = {
+                    id: id || Utils.uid(),
+                    name: fd.get('name').trim(),
+                    subject: fd.get('subject').trim(),
+                    role: fd.get('role').trim(),
+                    phone: fd.get('phone').trim()
+                };
+                if (id) {
+                    const idx = Store.data.teachers.findIndex(x => x.id === id);
+                    if (idx !== -1) Store.data.teachers[idx] = payload;
+                } else {
+                    Store.data.teachers.unshift(payload);
+                }
+                Store.save();
+                UI.closeModal();
+                UI.toast('O\'qituvchi ma\'lumoti saqlandi', 'success');
+                this.render();
+            },
+
+            deleteTeacher(id) {
+                UI.confirm('O\'qituvchini ro\'yxatdan o\'chirasizmi?', () => {
+                    Store.data.teachers = Store.data.teachers.filter(x => x.id !== id);
+                    Store.save();
+                    UI.toast('O\'chirildi', 'info');
+                    this.render();
+                });
+            },
+
+            /* ============================================================
+             *  4. DARS JADVALI
+             * ============================================================ */
+            renderSchedule() {
+                const classes = Store.data.classes;
+                if (classes.length === 0) {
+                    return UI.emptyState(
+                        '<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>',
+                        'Sinflar va dars jadvali hali yaratilmagan',
+                        'Avval sinf qo\'shing (masalan: 5-A, 9-B), so\'ngra haftalik darslarni kiriting.',
+                        'Birinchi sinfni qo\'shish',
+                        'App.openClassModal()'
+                    );
+                }
+
+                if (!this.state.selectedClass || !classes.includes(this.state.selectedClass)) {
+                    this.state.selectedClass = classes[0];
+                }
+                const cls = this.state.selectedClass;
+                const lessons = Store.data.schedule.filter(l => l.className === cls);
+
+                return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                        <div class="flex flex-wrap gap-2">
+                            ${classes.map(c => `
+                                <button onclick="App.state.selectedClass='${Utils.escapeHtml(c)}'; App.render()" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition border ${
+                                    cls === c ? 'bg-blue-600 text-white border-blue-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-blue-400'
+                                }">${Utils.escapeHtml(c)}</button>
+                            `).join('')}
+                            <button onclick="App.openClassModal()" class="px-3.5 py-2 rounded-xl text-sm font-semibold border border-dashed border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-blue-500 hover:text-blue-600">+ Sinf</button>
+                        </div>
+                        <button onclick="App.openLessonModal()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shrink-0">+ Dars qo'shish</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                        ${WEEKDAYS.map(day => {
+                            const dayLessons = lessons.filter(l => l.day === day).sort((a, b) => Number(a.number) - Number(b.number));
+                            return `
+                                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+                                    <h4 class="font-bold text-sm text-slate-900 dark:text-white pb-2.5 mb-3 border-b border-slate-100 dark:border-slate-800 flex justify-between">
+                                        <span>${day}</span>
+                                        <span class="text-xs font-medium text-slate-400">${dayLessons.length} dars</span>
+                                    </h4>
+                                    ${dayLessons.length === 0 ? `<p class="text-xs text-slate-400 py-4 text-center">Dars kiritilmagan</p>` : `
+                                        <div class="space-y-2">
+                                            ${dayLessons.map(l => `
+                                                <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                                                    <div class="flex items-start gap-2.5">
+                                                        <span class="w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">${Utils.escapeHtml(l.number)}</span>
+                                                        <div>
+                                                            <p class="text-sm font-semibold text-slate-900 dark:text-white leading-tight">${Utils.escapeHtml(l.subject)}</p>
+                                                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${Utils.escapeHtml(l.time || '')}${l.room ? ` • ${Utils.escapeHtml(l.room)}-xona` : ''}${l.teacher ? ` • ${Utils.escapeHtml(l.teacher)}` : ''}</p>
+                                                        </div>
+                                                    </div>
+                                                    <button onclick="App.deleteLesson('${l.id}')" class="text-slate-400 hover:text-rose-600 text-xs">✕</button>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    `}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            },
+
+            openClassModal() {
+                UI.openModal('Yangi sinf qo\'shish', `
+                    <form onsubmit="App.saveClass(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Sinf nomi *</label>
+                            <input required name="name" placeholder="Masalan: 9-A" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium">Bekor qilish</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Qo'shish</button>
+                        </div>
+                    </form>
+                `);
+            },
+
+            saveClass(e) {
+                e.preventDefault();
+                const name = new FormData(e.target).get('name').trim();
+                if (name && !Store.data.classes.includes(name)) {
+                    Store.data.classes.push(name);
+                    this.state.selectedClass = name;
+                    Store.save();
+                    UI.toast(`${name} sinfi qo'shildi`, 'success');
+                }
+                UI.closeModal();
+                this.render();
+            },
+
+            openLessonModal() {
+                UI.openModal(`${this.state.selectedClass} — dars qo'shish`, `
+                    <form onsubmit="App.saveLesson(event)" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">Hafta kuni</label>
+                                <select name="day" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                                    ${WEEKDAYS.map(d => `<option>${d}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">Soat tartibi *</label>
+                                <input required type="number" min="1" max="10" name="number" value="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Fan nomi *</label>
+                            <input required name="subject" placeholder="Matematika" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">Vaqt</label>
+                                <input name="time" placeholder="08:30-09:15" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">Xona</label>
+                                <input name="room" placeholder="204" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">O'qituvchi (ixtiyoriy)</label>
+                            <input name="teacher" placeholder="Ismi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium">Bekor qilish</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Saqlash</button>
+                        </div>
+                    </form>
+                `);
+            },
+
+            saveLesson(e) {
+                e.preventDefault();
+                const fd = new FormData(e.target);
+                Store.data.schedule.push({
+                    id: Utils.uid(),
+                    className: this.state.selectedClass,
+                    day: fd.get('day'),
+                    number: fd.get('number'),
+                    subject: fd.get('subject').trim(),
+                    time: fd.get('time').trim(),
+                    room: fd.get('room').trim(),
+                    teacher: fd.get('teacher').trim()
+                });
+                Store.save();
+                UI.closeModal();
+                UI.toast('Dars jadvalga qo\'shildi', 'success');
+                this.render();
+            },
+
+            deleteLesson(id) {
+                Store.data.schedule = Store.data.schedule.filter(l => l.id !== id);
+                Store.save();
+                this.render();
+            },
+
+            /* ============================================================
+             *  5. YANGILIKLAR VA E'LONLAR
+             * ============================================================ */
+            renderNews() {
+                if (Store.data.news.length === 0) {
+                    return UI.emptyState(
+                        '<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>',
+                        'Hozircha yangiliklar yo\'q',
+                        'Maktab tadbirlari, olimpiada natijalari va muhim e\'lonlarni shu yerda e\'lon qiling.',
+                        'Birinchi yangilikni qo\'shish',
+                        'App.openNewsModal()'
+                    );
+                }
+
+                const cat = this.state.newsCat;
+                const list = Store.data.news.filter(n => cat === 'Barchasi' || n.category === cat);
+
+                return `
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                        <div class="flex flex-wrap gap-2">
+                            ${['Barchasi', ...NEWS_CATS].map(c => `
+                                <button onclick="App.state.newsCat='${c}'; App.render()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border ${
+                                    cat === c ? 'bg-blue-600 text-white border-blue-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'
+                                }">${c}</button>
+                            `).join('')}
+                        </div>
+                        <button onclick="App.openNewsModal()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">+ Yangilik qo'shish</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        ${list.map(n => `
+                            <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col">
+                                ${n.image ? `<img src="${Utils.escapeHtml(n.image)}" alt="" onerror="this.style.display='none'" class="w-full h-44 object-cover">` : ''}
+                                <div class="p-5 flex-1 flex flex-col">
+                                    <div class="flex items-center justify-between text-xs mb-2">
+                                        <span class="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 font-semibold">${Utils.escapeHtml(n.category)}</span>
+                                        <span class="text-slate-400">${Utils.formatDate(n.date)}</span>
+                                    </div>
+                                    <h3 class="font-bold text-slate-900 dark:text-white mb-2">${Utils.escapeHtml(n.title)}</h3>
+                                    <p class="text-sm text-slate-500 dark:text-slate-400 line-clamp-3 flex-1 mb-4">${Utils.escapeHtml(n.content)}</p>
+                                    <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+                                        <button onclick="App.openNewsDetail('${n.id}')" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">Batafsil →</button>
+                                        <button onclick="App.deleteNews('${n.id}')" class="text-xs font-semibold text-rose-500 hover:underline">O'chirish</button>
+                                    </div>
+                                </div>
+                            </article>
+                        `).join('')}
+                    </div>
+                `;
+            },
+
+            openNewsModal() {
+                UI.openModal('Yangi yangilik / e\'lon', `
+                    <form onsubmit="App.saveNews(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Sarlavha *</label>
+                            <input required name="title" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">Toifa</label>
+                                <select name="category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                                    ${NEWS_CATS.map(c => `<option>${c}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">Sana</label>
+                                <input type="date" name="date" value="${new Date().toISOString().slice(0, 10)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Rasm havolasi (ixtiyoriy URL)</label>
+                            <input name="image" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">To'liq matn *</label>
+                            <textarea required name="content" rows="5" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none"></textarea>
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium">Bekor qilish</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Chop etish</button>
+                        </div>
+                    </form>
+                `, 'max-w-xl');
+            },
+
+            saveNews(e) {
+                e.preventDefault();
+                const fd = new FormData(e.target);
+                Store.data.news.unshift({
+                    id: Utils.uid(),
+                    title: fd.get('title').trim(),
+                    category: fd.get('category'),
+                    date: fd.get('date') || new Date().toISOString(),
+                    image: fd.get('image').trim(),
+                    content: fd.get('content').trim()
+                });
+                Store.save();
+                UI.closeModal();
+                UI.toast('Yangilik joylandi!', 'success');
+                this.render();
+            },
+
+            openNewsDetail(id) {
+                const n = Store.data.news.find(x => x.id === id);
+                if (!n) return;
+                UI.openModal(n.title, `
+                    ${n.image ? `<img src="${Utils.escapeHtml(n.image)}" alt="" onerror="this.style.display='none'" class="w-full max-h-64 object-cover rounded-xl mb-4">` : ''}
+                    <div class="flex items-center gap-2 text-xs text-slate-400 mb-3">
+                        <span class="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 font-semibold">${Utils.escapeHtml(n.category)}</span>
+                        <span>${Utils.formatDate(n.date)}</span>
+                    </div>
+                    <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-300 whitespace-pre-wrap">${Utils.escapeHtml(n.content)}</p>
+                `, 'max-w-xl');
+            },
+
+            deleteNews(id) {
+                UI.confirm('Yangilikni o\'chirishni tasdiqlaysizmi?', () => {
+                    Store.data.news = Store.data.news.filter(x => x.id !== id);
+                    Store.save();
+                    this.render();
+                });
+            },
+
+            /* ============================================================
+             *  6. ONLAYN TESTLAR (AVTOMATIK TEKSHIRISH)
+             * ============================================================ */
+            renderQuizzes() {
+                const mode = this.state.quizMode;
+                return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                        <div class="inline-flex p-1 bg-slate-200/70 dark:bg-slate-800 rounded-xl">
+                            <button onclick="App.state.quizMode='manage'; App.render()" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold ${mode === 'manage' ? 'bg-white dark:bg-slate-900 text-blue-600 shadow-sm' : 'text-slate-600 dark:text-slate-400'}">Savollar (${Store.data.quizzes.length})</button>
+                            <button onclick="App.state.quizMode='take'; App.state.quizResult=null; App.state.activeQuizAnswers={}; App.render()" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold ${mode === 'take' ? 'bg-white dark:bg-slate-900 text-blue-600 shadow-sm' : 'text-slate-600 dark:text-slate-400'}">Testni ishlash</button>
+                            <button onclick="App.state.quizMode='history'; App.render()" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold ${mode === 'history' ? 'bg-white dark:bg-slate-900 text-blue-600 shadow-sm' : 'text-slate-600 dark:text-slate-400'}">Natijalar (${Store.data.quizHistory.length})</button>
+                        </div>
+                        <button onclick="App.openQuizModal()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">+ Savol qo'shish</button>
+                    </div>
+                    ${mode === 'manage' ? this.renderQuizManage() : mode === 'take' ? this.renderQuizTake() : this.renderQuizHistory()}
+                `;
+            },
+
+            renderQuizManage() {
+                if (Store.data.quizzes.length === 0) {
+                    return UI.emptyState(
+                        '<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2m-6 9l2 2 4-4"/></svg>',
+                        'Test savollari hali qo\'shilmagan',
+                        'O\'quvchilar uchun qog\'ozsiz, avtomatik tekshiriladigan onlayn test savollarini yarating.',
+                        'Birinchi savolni qo\'shish',
+                        'App.openQuizModal()'
+                    );
+                }
+                return `
+                    <div class="space-y-3">
+                        ${Store.data.quizzes.map((q, idx) => `
+                            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+                                <div class="flex items-start justify-between gap-3 mb-2">
+                                    <div>
+                                        <span class="text-xs font-semibold text-blue-600 dark:text-blue-400">${Utils.escapeHtml(q.subject)}</span>
+                                        <h4 class="font-bold text-slate-900 dark:text-white mt-0.5">${idx + 1}. ${Utils.escapeHtml(q.question)}</h4>
+                                    </div>
+                                    <button onclick="App.deleteQuiz('${q.id}')" class="text-xs font-semibold text-rose-500">O'chirish</button>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+                                    ${['A', 'B', 'C', 'D'].map(letter => `
+                                        <div class="px-3 py-2 rounded-xl text-xs border ${q.correct === letter ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-400 font-semibold' : 'bg-slate-50 dark:bg-slate-800/50 border-transparent'}">
+                                            ${letter}) ${Utils.escapeHtml(q.options[letter])}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            },
+
+            renderQuizTake() {
+                if (Store.data.quizzes.length === 0) {
+                    return UI.emptyState(
+                        '<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2"/></svg>',
+                        'Ishlash uchun test savollari yo\'q',
+                        'Avval kamida bitta test savoli qo\'shing.',
+                        'Savol qo\'shish',
+                        'App.openQuizModal()'
+                    );
+                }
+
+                if (this.state.quizResult) {
+                    const r = this.state.quizResult;
+                    return `
+                        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center mb-6">
+                            <p class="text-sm font-semibold text-slate-500">Natijangiz</p>
+                            <p class="text-5xl font-extrabold mt-2 ${r.percent >= 70 ? 'text-emerald-600' : 'text-amber-500'}">${r.percent}%</p>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">${r.total} ta savoldan <b>${r.correct}</b> tasiga to'g'ri javob berdingiz.</p>
+                            <button onclick="App.state.quizResult=null; App.state.activeQuizAnswers={}; App.render()" class="mt-5 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold">Qayta topshirish</button>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <form onsubmit="App.submitQuiz(event)" class="space-y-4">
+                        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+                            <label class="block text-xs font-semibold mb-1">O'quvchi ismi (ixtiyoriy)</label>
+                            <input name="studentName" placeholder="Masalan: Sardor Karimov" class="w-full max-w-sm px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                        </div>
+                        ${Store.data.quizzes.map((q, idx) => `
+                            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+                                <h4 class="font-bold text-slate-900 dark:text-white mb-3">${idx + 1}. ${Utils.escapeHtml(q.question)}</h4>
+                                <div class="space-y-2">
+                                    ${['A', 'B', 'C', 'D'].map(letter => `
+                                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-blue-50/50 dark:hover:bg-slate-800 cursor-pointer text-sm">
+                                            <input type="radio" name="q_${q.id}" value="${letter}" required class="text-blue-600 focus:ring-blue-500">
+                                            <span><b>${letter})</b> ${Utils.escapeHtml(q.options[letter])}</span>
+                                        </label>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                        <button type="submit" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">Testni yakunlash va tekshirish</button>
+                    </form>
+                `;
+            },
+
+            submitQuiz(e) {
+                e.preventDefault();
+                const fd = new FormData(e.target);
+                const studentName = (fd.get('studentName') || 'Noma\'lum o\'quvchi').trim();
+                let correct = 0;
+                const total = Store.data.quizzes.length;
+                Store.data.quizzes.forEach(q => {
+                    if (fd.get(`q_${q.id}`) === q.correct) correct++;
+                });
+                const percent = Math.round((correct / total) * 100);
+                this.state.quizResult = { studentName, correct, total, percent };
+                Store.data.quizHistory.unshift({
+                    id: Utils.uid(),
+                    studentName,
+                    correct,
+                    total,
+                    percent,
+                    date: new Date().toISOString()
+                });
+                Store.save();
+                UI.toast(`Test yakunlandi! Natija: ${percent}%`, 'success');
+                this.render();
+            },
+
+            renderQuizHistory() {
+                if (Store.data.quizHistory.length === 0) {
+                    return UI.emptyState(
+                        '<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+                        'Natijalar tarixi bo\'sh',
+                        'O\'quvchilar testni ishlagandan so\'ng natijalar shu yerda saqlanadi.',
+                        'Testni ishlashga o\'tish',
+                        "App.state.quizMode='take'; App.render()"
+                    );
+                }
+                return `
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 dark:bg-slate-800 text-xs uppercase text-slate-500">
+                                <tr>
+                                    <th class="px-5 py-3">O'quvchi</th>
+                                    <th class="px-5 py-3">To'g'ri</th>
+                                    <th class="px-5 py-3">Foiz</th>
+                                    <th class="px-5 py-3">Sana</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                ${Store.data.quizHistory.map(h => `
+                                    <tr>
+                                        <td class="px-5 py-3.5 font-medium">${Utils.escapeHtml(h.studentName)}</td>
+                                        <td class="px-5 py-3.5">${h.correct} / ${h.total}</td>
+                                        <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded-md text-xs font-bold ${h.percent >= 70 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${h.percent}%</span></td>
+                                        <td class="px-5 py-3.5 text-slate-400 text-xs">${Utils.formatDate(h.date)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            },
+
+            openQuizModal() {
+                UI.openModal('Yangi test savoli', `
+                    <form onsubmit="App.saveQuiz(event)" class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Fan</label>
+                            <input required name="subject" placeholder="Matematika" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Savol matni *</label>
+                            <textarea required name="question" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none"></textarea>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <input required name="optA" placeholder="A variant *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                            <input required name="optB" placeholder="B variant *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                            <input required name="optC" placeholder="C variant *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                            <input required name="optD" placeholder="D variant *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">To'g'ri javob</label>
+                            <select name="correct" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                                <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                            </select>
+                        </div>
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium">Bekor qilish</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Saqlash</button>
+                        </div>
+                    </form>
+                `);
+            },
+
+            saveQuiz(e) {
+                e.preventDefault();
+                const fd = new FormData(e.target);
+                Store.data.quizzes.push({
+                    id: Utils.uid(),
+                    subject: fd.get('subject').trim(),
+                    question: fd.get('question').trim(),
+                    options: { A: fd.get('optA').trim(), B: fd.get('optB').trim(), C: fd.get('optC').trim(), D: fd.get('optD').trim() },
+                    correct: fd.get('correct')
+                });
+                Store.save();
+                UI.closeModal();
+                UI.toast('Test savoli qo\'shildi', 'success');
+                this.render();
+            },
+
+            deleteQuiz(id) {
+                Store.data.quizzes = Store.data.quizzes.filter(x => x.id !== id);
+                Store.save();
+                this.render();
+            },
+
+            /* ============================================================
+             *  7. FOTO-GALEREYA
+             * ============================================================ */
+            renderGallery() {
+                if (Store.data.gallery.length === 0) {
+                    return UI.emptyState(
+                        '<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>',
+                        'Galereya bo\'sh',
+                        'Maktab hayotidan eng yaxshi suratlarni URL yoki kompyuterdan yuklab saqlang.',
+                        'Birinchi rasmni qo\'shish',
+                        'App.openGalleryModal()'
+                    );
+                }
+                return `
+                    <div class="flex justify-end mb-5">
+                        <button onclick="App.openGalleryModal()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">+ Rasm qo'shish</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${Store.data.gallery.map(g => `
+                            <div class="group relative rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                                <img src="${Utils.escapeHtml(g.src)}" alt="${Utils.escapeHtml(g.title)}" onclick="UI.openLightbox('${Utils.escapeHtml(g.src)}', '${Utils.escapeHtml(g.title)}', '${Utils.escapeHtml(g.desc || '')}')" class="w-full h-56 object-cover cursor-pointer group-hover:scale-105 transition duration-300">
+                                <div class="p-4 flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <h4 class="font-semibold text-sm truncate">${Utils.escapeHtml(g.title)}</h4>
+                                        ${g.desc ? `<p class="text-xs text-slate-400 truncate">${Utils.escapeHtml(g.desc)}</p>` : ''}
+                                    </div>
+                                    <button onclick="App.deleteGallery('${g.id}')" class="text-xs text-rose-500 font-semibold shrink-0">O'chirish</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            },
+
+            openGalleryModal() {
+                UI.openModal('Galereyaga rasm qo\'shish', `
+                    <form onsubmit="App.saveGallery(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Sarlavha *</label>
+                            <input required name="title" placeholder="Masalan: Navro'z bayrami" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Izoh (ixtiyoriy)</label>
+                            <input name="desc" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Rasm havolasi (URL)</label>
+                            <input name="url" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Yoki fayl yuklash (tavsiya: 500 KB dan kichik)</label>
+                            <input type="file" name="file" accept="image/*" class="w-full text-xs text-slate-500">
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" onclick="UI.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium">Bekor qilish</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Saqlash</button>
+                        </div>
+                    </form>
+                `);
+            },
+
+            saveGallery(e) {
+                e.preventDefault();
+                const fd = new FormData(e.target);
+                const title = fd.get('title').trim();
+                const desc = fd.get('desc').trim();
+                const url = fd.get('url').trim();
+                const file = fd.get('file');
+
+                const finish = (src) => {
+                    Store.data.gallery.unshift({ id: Utils.uid(), title, desc, src });
+                    Store.save();
+                    UI.closeModal();
+                    UI.toast('Rasm galereyaga qo\'shildi', 'success');
+                    this.render();
+                };
+
+                if (file && file.size > 0) {
+                    if (file.size > 1500000) {
+                        UI.toast('Rasm juda katta! 1.5 MB dan kichik rasm tanlang.', 'error');
+                        return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = ev => finish(ev.target.result);
+                    reader.readAsDataURL(file);
+                } else if (url) {
+                    finish(url);
+                } else {
+                    UI.toast('Rasm havolasi yoki fayl kiriting!', 'error');
+                }
+            },
+
+            deleteGallery(id) {
+                UI.confirm('Rasmni o\'chirasizmi?', () => {
+                    Store.data.gallery = Store.data.gallery.filter(x => x.id !== id);
+                    Store.save();
+                    this.render();
+                });
+            },
+
+            /* ============================================================
+             *  8. OTA-ONALAR VA ALOQA (MUROJAATLAR)
+             * ============================================================ */
+            renderFeedback() {
+                const p = Store.data.profile;
+                return `
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 h-fit">
+                            <h3 class="font-bold text-slate-900 dark:text-white mb-4">Taklif yoki savol yuborish</h3>
+                            <form onsubmit="App.saveFeedback(event)" class="space-y-3.5">
+                                <div>
+                                    <label class="block text-xs font-semibold mb-1">Ismingiz *</label>
+                                    <input required name="sender" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold mb-1">Telefon (ixtiyoriy)</label>
+                                    <input name="phone" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold mb-1">Murojaat matni *</label>
+                                    <textarea required name="message" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none"></textarea>
+                                </div>
+                                <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">Yuborish</button>
+                            </form>
+                            ${p.address || p.phone ? `
+                                <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 space-y-1">
+                                    ${p.address ? `<p><b>Manzil:</b> ${Utils.escapeHtml(p.address)}</p>` : ''}
+                                    ${p.phone ? `<p><b>Telefon:</b> ${Utils.escapeHtml(p.phone)}</p>` : ''}
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="lg:col-span-2">
+                            <h3 class="font-bold text-slate-900 dark:text-white mb-4">Kelib tushgan murojaatlar (${Store.data.feedback.length})</h3>
+                            ${Store.data.feedback.length === 0 ? UI.emptyState(
+                                '<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>',
+                                'Murojaatlar yo\'q',
+                                'Ota-onalar va o\'quvchilar chap tarafdagi forma orqali qog\'oz arizasiz murojaat qoldirishlari mumkin.',
+                                '', ''
+                            ) : `
+                                <div class="space-y-3">
+                                    ${Store.data.feedback.map(f => `
+                                        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+                                            <div class="flex items-start justify-between gap-2 mb-2">
+                                                <div>
+                                                    <h4 class="font-bold text-sm">${Utils.escapeHtml(f.sender)}</h4>
+                                                    <p class="text-xs text-slate-400">${Utils.escapeHtml(f.phone || 'Telefon ko\'rsatilmagan')} • ${Utils.formatDate(f.date)}</p>
+                                                </div>
+                                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${f.status === 'Ko\'rib chiqildi' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${f.status}</span>
+                                            </div>
+                                            <p class="text-sm text-slate-600 dark:text-slate-300 mb-3">${Utils.escapeHtml(f.message)}</p>
+                                            <div class="flex gap-2">
+                                                <button onclick="App.toggleFeedbackStatus('${f.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 hover:text-emerald-700">Holatni almashtirish</button>
+                                                <button onclick="App.deleteFeedback('${f.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold text-rose-500">O'chirish</button>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            },
+
+            saveFeedback(e) {
+                e.preventDefault();
+                const fd = new FormData(e.target);
+                Store.data.feedback.unshift({
+                    id: Utils.uid(),
+                    sender: fd.get('sender').trim(),
+                    phone: fd.get('phone').trim(),
+                    message: fd.get('message').trim(),
+                    status: 'Yangi',
+                    date: new Date().toISOString()
+                });
+                Store.save();
+                UI.toast('Murojaatingiz yuborildi!', 'success');
+                this.render();
+            },
+
+            toggleFeedbackStatus(id) {
+                const f = Store.data.feedback.find(x => x.id === id);
+                if (f) {
+                    f.status = f.status === 'Yangi' ? 'Ko\'rib chiqildi' : 'Yangi';
+                    Store.save();
+                    this.render();
+                }
+            },
+
+            deleteFeedback(id) {
+                Store.data.feedback = Store.data.feedback.filter(x => x.id !== id);
+                Store.save();
+                this.render();
+            },
+
+            /* ============================================================
+             *  SOZLAMALAR / ZAXIRA / 0 GA QAYTARISH
+             * ============================================================ */
+            openSettingsModal() {
+                UI.openModal('Sozlamalar va Ma\'lumotlarni boshqarish', `
+                    <div class="space-y-5">
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                            <h4 class="font-semibold text-sm mb-1">Zaxira nusxa (Export JSON)</h4>
+                            <p class="text-xs text-slate-500 mb-3">Barcha ma'lumotlaringizni kompyuteringizga bitta fayl qilib saqlab oling.</p>
+                            <button onclick="Store.exportJSON()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold">Zaxira yuklab olish</button>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                            <h4 class="font-semibold text-sm mb-1">Ma'lumotlarni tiklash (Import JSON)</h4>
+                            <p class="text-xs text-slate-500 mb-3">Avval yuklab olingan .json faylni tanlab tiklang.</p>
+                            <input type="file" accept=".json" onchange="if(this.files[0]) Store.importJSON(this.files[0])" class="text-xs text-slate-500">
+                        </div>
+                        <div class="p-4 rounded-xl bg-rose-50 dark:bg-rose-900/10 border border-rose-200 dark:border-rose-800">
+                            <h4 class="font-semibold text-sm text-rose-700 dark:text-rose-400 mb-1">Barcha ma'lumotlarni 0 ga qaytarish</h4>
+                            <p class="text-xs text-rose-600/80 mb-3">Diqqat! Bu amal barcha saqlangan yozuvlarni o'chirib yuboradi.</p>
+                            <button onclick="UI.confirm('Haqiqatan ham barcha ma\'lumotlarni 0 ga qaytarmoqchimisiz?', () => Store.resetAll())" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Hammasini tozalash</button>
+                        </div>
+                    </div>
+                `);
+            }
+        };
+
+        // Ilovani ishga tushirish
+        document.addEventListener('DOMContentLoaded', () => App.init());
+    </script>
+</body>
+</html>
